@@ -33,8 +33,8 @@ parameters:
     label:
       en_US: User ID (optional)
     human_description:
-      en_US: Leave empty — the end-user id is detected from Dify automatically.
-    llm_description: Optional override for the user whose memories to search. Leave empty to use the current end user.
+      en_US: Leave empty — the end-user id is detected from Dify automatically. Used only when Dify passes no end user; it never replaces Dify's user.
+    llm_description: Leave empty. Only the current end user's memories are searched.
 extra:
   python:
     source: tools/search_memories.py

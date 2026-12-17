@@ -7,6 +7,7 @@ from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
 from utils.api_client import (
+    NO_END_USER,
     MemorySyncAPIError,
     MemorySyncClient,
     error_payload,
@@ -36,6 +37,10 @@ class SearchMemoriesTool(Tool):
             limit = 5
 
         user_id = resolve_user_id(self, tool_parameters)
+        if user_id is None:
+            yield self.create_json_message(dict(NO_END_USER))
+            yield self.create_text_message(f"MemorySync: {NO_END_USER['reason']}")
+            return
         client = MemorySyncClient(
             api_key=self.runtime.credentials.get("api_key", ""),
             base_url=self.runtime.credentials.get("base_url"),

@@ -59,8 +59,10 @@ worth remembering, or the monthly quota; `already_exists: true` when the same
 message was already sent) or `error`.
 
 User identity resolves automatically from Dify's runtime user, so each of
-your end users gets their own private memory space; an optional `user_id`
-parameter overrides it per call. Sessions are recorded as
+your end users gets their own private memory space. The optional `user_id`
+parameter is used only when Dify passes no end user (in agent apps the model
+fills it, so it never replaces Dify's user); with neither, the tools return
+an error and send nothing. Sessions are recorded as
 `dify::<conversation_id>`.
 
 Behavior under failure: every call runs under a 10-second budget and returns

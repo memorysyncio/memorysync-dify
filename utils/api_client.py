@@ -14,7 +14,7 @@ import httpx
 
 #: The plugin version — keep equal to ``version`` in manifest.yaml (a test
 #: checks it). It is sent in the User-Agent.
-PLUGIN_VERSION = "1.1.0"
+PLUGIN_VERSION = "1.2.0"
 DEFAULT_BASE_URL = "https://api.memorysync.io"
 _USER_AGENT = f"dify-memorysync/{PLUGIN_VERSION}"
 
@@ -220,16 +220,19 @@ class MemorySyncClient:
             or {}
         )
 
-    def forget(self, *, user_id: str, memory_id: int) -> Dict[str, Any]:
-        return (
-            self._request(
-                "DELETE",
-                "/memory/forget",
-                json={"memory_ids": [memory_id]},
-                end_user_id=user_id,
-            )
-            or {}
+    def forget(self, *, user_id: str, memory_id: int) -> List[int]:
+        """The ids the server actually deleted. It answers a list and skips,
+        without an error, ids this end user does not own (another user's
+        memory, org connector knowledge, an id that never existed)."""
+        raw = self._request(
+            "DELETE",
+            "/memory/forget",
+            json={"memory_ids": [memory_id]},
+            end_user_id=user_id,
         )
+        if isinstance(raw, list):
+            return [i for i in raw if isinstance(i, int)]
+        return []
 
 
 # ── shared tool helpers ──────────────────────────────────────────────
@@ -270,20 +273,36 @@ def match_score(match: Dict[str, Any]) -> Optional[float]:
     return None
 
 
-def resolve_user_id(tool: Any, tool_parameters: Dict[str, Any]) -> str:
-    """user_id ladder: explicit parameter → Dify runtime user → 'default'.
+#: Answer of every tool when no end user is known; nothing is sent.
+NO_END_USER: Dict[str, Any] = {
+    "status": "error",
+    "http_status": None,
+    "reason": (
+        "No end user: Dify passed no user for this run and no user_id was given, "
+        "so nothing was read or stored."
+    ),
+}
+
+
+def resolve_user_id(tool: Any, tool_parameters: Dict[str, Any]) -> Optional[str]:
+    """The end user: Dify's runtime user; the user_id parameter only when
+    Dify passes none; else None (the tool refuses).
 
     The Mem0 community plugin takes user_id ONLY as a free-form parameter
     — forget to wire it and every end user shares one memory partition.
-    Dify hands the platform user to the plugin runtime; we use it.
+    Dify hands the platform user to the plugin runtime; we use it. The
+    parameter used to outrank it, but in agent apps the LLM fills it
+    (``form: llm``), which let anyone talking to the agent act on another
+    end user's memories; and with neither, every call went to one shared
+    "default" user.
     """
-    param = tool_parameters.get("user_id")
-    if isinstance(param, str) and param.strip():
-        return param.strip()
     runtime_user = getattr(getattr(tool, "runtime", None), "user_id", None)
     if isinstance(runtime_user, str) and runtime_user.strip():
         return runtime_user.strip()
-    return "default"
+    param = tool_parameters.get("user_id")
+    if isinstance(param, str) and param.strip():
+        return param.strip()
+    return None
 
 
 def conversation_scope(tool: Any) -> Optional[str]:
