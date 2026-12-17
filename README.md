@@ -71,6 +71,20 @@ a slow or unreachable memory service never hangs a workflow node. Monthly
 plan limits degrade silently server-side (writes accepted without storing,
 recalls return empty) so production flows keep answering.
 
+## Upgrading from 1.1.0
+
+1.2.0 has one breaking change: memories always belong to Dify's end user (the
+API `user` field, or the web-app user). In 1.1.0 a `user_id` value took
+priority over Dify's user, so a workflow that wired `user_id` to its own
+variable now stores and reads memories under Dify's end user whenever Dify
+passes one. To keep using its own ids, send them as Dify's user. Memories
+stored under the old ids stay in your MemorySync account.
+
+Two smaller changes: with no Dify user and no `user_id`, the tools return an
+error instead of using one shared `default` user, and Forget Memory reports
+`not_found` for an id that does not belong to the end user (nothing is
+deleted).
+
 ## Support
 
 - Docs: https://docs.memorysync.io/guides/dify
