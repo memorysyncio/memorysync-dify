@@ -1,8 +1,8 @@
 """Synchronous MemorySync v1 client for the Dify plugin.
 
 Tools are user-facing workflow nodes, so every call runs under a tight
-budget (default 10 s — the Mem0 community plugin hangs a node for 30 s)
-and errors surface as structured results, never unhandled exceptions.
+budget (default 10 s, so a slow answer cannot hang a node) and errors
+surface as structured results, never unhandled exceptions.
 """
 
 from __future__ import annotations
@@ -288,13 +288,10 @@ def resolve_user_id(tool: Any, tool_parameters: Dict[str, Any]) -> Optional[str]
     """The end user: Dify's runtime user; the user_id parameter only when
     Dify passes none; else None (the tool refuses).
 
-    The Mem0 community plugin takes user_id ONLY as a free-form parameter
-    — forget to wire it and every end user shares one memory partition.
-    Dify hands the platform user to the plugin runtime; we use it. The
-    parameter used to outrank it, but in agent apps the LLM fills it
-    (``form: llm``), which let anyone talking to the agent act on another
-    end user's memories; and with neither, every call went to one shared
-    "default" user.
+    The runtime user comes first because in agent apps the LLM fills the
+    parameter (``form: llm``): if it took priority, anyone talking to the
+    agent could act on another end user's memories. With neither, the tools
+    refuse, because one shared "default" user would mix everyone's memories.
     """
     runtime_user = getattr(getattr(tool, "runtime", None), "user_id", None)
     if isinstance(runtime_user, str) and runtime_user.strip():

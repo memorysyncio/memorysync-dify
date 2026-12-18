@@ -1,8 +1,7 @@
 """forget_memory — delete ONE memory, loudly.
 
-There is deliberately NO delete-everything tool: a model-reachable
-account wipe is a data-loss foot-gun (the community Mem0 fork exposes
-delete_all_memories to the LLM).
+There is deliberately NO delete-everything tool: the model decides when to
+call a tool, so a single wrong call could wipe a user's whole memory.
 """
 
 from collections.abc import Generator

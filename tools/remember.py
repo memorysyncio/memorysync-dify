@@ -123,8 +123,7 @@ class RememberTool(Tool):
                 # stored as memories.
                 role=role,
                 # Deterministic seed: re-running the same node in the same
-                # conversation is recognised server-side and processed once
-                # (the Mem0 plugin re-extracts duplicates).
+                # conversation is recognised server-side and processed once.
                 speaker=f"{role}@{session_scope}#h{fnv1a64(text)}",
                 metadata={
                     "surface": "dify",
