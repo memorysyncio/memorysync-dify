@@ -1,91 +1,101 @@
-# MemorySync
+<p align="center">
+  <a href="https://memorysync.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/memorysyncio/.github/main/assets/logo-mark-white.png">
+      <img src="https://raw.githubusercontent.com/memorysyncio/.github/main/assets/logo-mark-black.png" alt="MemorySync" height="44">
+    </picture>
+  </a>
+</p>
 
-Long-term user memory for Dify apps — recall relevant context before LLM
-calls, remember new facts, search memories, and manage them across
-conversations, apps, and every other MemorySync surface.
+<h1 align="center">MemorySync for Dify</h1>
 
-[MemorySync](https://memorysync.io) is a hosted memory service: facts a user
-shares in one conversation are recallable in every later conversation — and
-from any other MemorySync-connected surface (LangChain, Flowise, n8n, Zapier,
-Claude Code, and more).
+<p align="center"><b>Long-term user memory for Dify apps.</b></p>
 
-- **Source repository:** https://github.com/memorysyncio/memorysync-dify
-- **Documentation:** https://docs.memorysync.io/guides/dify
-- **Privacy policy:** [PRIVACY.md](PRIVACY.md)
+<p align="center">
+  <a href="https://marketplace.dify.ai/plugin/memorysync/memorysync"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmarketplace.dify.ai%2Fapi%2Fv1%2Fplugins%2Fmemorysync%2Fmemorysync&query=%24.data.plugin.latest_version&prefix=v&label=dify%20marketplace&color=black" alt="Dify Marketplace version"></a>
+  <a href="https://docs.memorysync.io/guides/dify"><img src="https://img.shields.io/badge/docs-memorysync-black" alt="Docs"></a>
+</p>
 
-## Requirements
+<p align="center">
+  <a href="https://docs.memorysync.io/guides/dify">Documentation</a> ·
+  <a href="https://memorysync.io">Website</a> ·
+  <a href="https://x.com/memorysyncio">X</a>
+</p>
 
-- A MemorySync account and API key — sign up at
-  [app.memorysync.io](https://app.memorysync.io) (free plan available).
-- Outbound HTTPS access from your Dify instance to `api.memorysync.io`
-  (or your configured base URL). No inbound connections, webhooks, or other
-  services are required.
+What a user tells your Dify app in one conversation is there in the next one. The plugin adds four tools to chatflows, workflows and agents: recall, remember, search and forget.
 
-## Setup
+MemorySync's memory engine runs as a managed service. This repository is the open-source Dify plugin for it.
 
-1. Install the plugin from the Dify Marketplace (or import the `.difypkg`).
-2. In [app.memorysync.io](https://app.memorysync.io) go to
-   **Settings → API Keys** and create a key inside a project.
-3. In Dify, open **Integrations → Tool Plugin → MemorySync** (**Plugins** in
-   older Dify versions) and add your key (`ms_...`) under **Authorization**.
-   Leave **Base URL** empty for the MemorySync cloud — it exists only for
-   staging environments. Credentials are validated against the live API on
-   save.
+## Installation
+
+1. Install it from the [Dify Marketplace](https://marketplace.dify.ai/plugin/memorysync/memorysync).
+2. [Create a MemorySync account](https://app.memorysync.io/register) (there is a free plan), then create a key under **Settings → API Keys**, inside a project.
+3. In Dify, open **Integrations → Tool Plugin → MemorySync** (**Plugins** in older Dify versions) and add the key (`ms_...`) under **Authorization**. Leave **Base URL** empty. Dify checks the key against the live API when you save it.
+
+You need Dify 1.14 or later, cloud or self-hosted, with outbound HTTPS to `api.memorysync.io`. The plugin needs no inbound connections or webhooks.
+
+## Quickstart
+
+In a chatflow, recall before the LLM node and remember after it:
+
+1. Add **Recall Context** before the LLM node. Pass the user's message as `query`.
+2. Reference its `text` output in the LLM node's prompt.
+3. Add **Remember** after the LLM node. Pass the user's message as `content`.
+
+## Try it
+
+Publish the app and open it in your browser.
+
+1. Say: "I'm vegetarian and I live in Austin."
+2. Wait a few seconds. Facts are extracted in the background.
+3. Start a new conversation in the same browser and ask: "Where should I eat tonight?"
+
+**Recall Context** brings back what you said in the first conversation, so the model can suggest vegetarian places in Austin.
 
 ## Tools
 
-| Tool | What it does |
+| Tool | Inputs | What it does |
+| --- | --- | --- |
+| **Recall Context** | `query`, `top_k` (1 to 25, default 5) | Returns a prompt-ready block of the user's relevant memories. |
+| **Remember** | `content`, `role` (default `user`) | Sends the message to fact extraction. Only the durable facts in it are stored, not the text. |
+| **Search Memories** | `query`, `limit` (1 to 25, default 5) | Returns a scored JSON list of memories with their ids. |
+| **Forget Memory** | `memory_id` | Deletes one memory by its numeric id. There is no delete-everything tool. |
+
+### Whose memory it is
+
+Memories belong to Dify's end user: the API `user` field, or the web-app user. There is nothing to wire. Every tool also takes an optional `user_id`, used only when Dify passes no end user. With neither, the tools return an error and send nothing.
+
+### What the tools report
+
+Every tool returns JSON with a `status` you can branch on.
+
+| Tool | `status` |
 | --- | --- |
-| **Recall Context** | Returns a prompt-ready block of the user's relevant memories for a query — wire it into any LLM node's context. |
-| **Remember** | Sends the user's message (or a fact about the user) to fact extraction; only the durable facts in it are stored as memories, each with its own id. Node re-runs and retries of the same message are recognised and not processed twice. Assistant messages are not stored as memories. |
-| **Search Memories** | Scored JSON list of matching memories (capped at 25), each with a usable numeric id. |
-| **Forget Memory** | Deletes exactly ONE memory by numeric id, loudly. There is deliberately no delete-everything tool. |
+| **Recall Context**, **Search Memories** | `ok` or `error` |
+| **Remember** | `accepted` (sent to fact extraction), `skipped` (nothing saved, `processing_status` says why) or `error` |
+| **Forget Memory** | `deleted`, `not_found` or `error` |
 
-## Usage
-
-A typical chatflow wires two tools:
-
-1. **Recall Context** runs before your LLM node — pass the user's message as
-   `query` and inject the returned `context` into the LLM's system prompt.
-2. **Remember** runs after the reply — pass the user's message as `content`.
-   MemorySync extracts the durable facts in it so future conversations
-   recall them. Assistant replies are not stored as memories, so there is no
-   need to remember them.
-
-Remember reports what happened in its JSON output: `status` is `accepted`
-(sent to fact extraction, `stored_as: "facts"`), `skipped` (nothing saved —
-`processing_status` says why: an assistant message, a message with nothing
-worth remembering, or the monthly quota; `already_exists: true` when the same
-message was already sent) or `error`.
-
-User identity resolves automatically from Dify's runtime user, so each of
-your end users gets their own private memory space. The optional `user_id`
-parameter is used only when Dify passes no end user (in agent apps the model
-fills it, so it never replaces Dify's user); with neither, the tools return
-an error and send nothing. Sessions are recorded as
-`dify::<conversation_id>`.
-
-Behavior under failure: every call runs under a 10-second budget and returns
-structured, branchable JSON (`status: ok / error`) instead of raising —
-a slow or unreachable memory service never hangs a workflow node. Monthly
-plan limits degrade silently server-side (writes accepted without storing,
-recalls return empty) so production flows keep answering.
+- **Re-runs are safe.** Remember recognizes a message it already sent in the same conversation and does not process it twice.
+- **Only user messages become memories.** Assistant messages are acknowledged and not stored.
+- **A failure does not stop the workflow.** Requests time out after 10 seconds and come back as `error`.
+- **Plan limits do not break the app.** At the monthly limit nothing new is stored and recall comes back empty.
 
 ## Upgrading from 1.1.0
 
-1.2.0 has one breaking change: memories always belong to Dify's end user (the
-API `user` field, or the web-app user). In 1.1.0 a `user_id` value took
-priority over Dify's user, so a workflow that wired `user_id` to its own
-variable now stores and reads memories under Dify's end user whenever Dify
-passes one. To keep using its own ids, send them as Dify's user. Memories
-stored under the old ids stay in your MemorySync account.
+1.2.0 has one breaking change: memories always belong to Dify's end user (the API `user` field, or the web-app user). In 1.1.0 a `user_id` value took priority over Dify's user, so a workflow that wired `user_id` to its own variable now stores and reads memories under Dify's end user whenever Dify passes one. To keep using its own ids, send them as Dify's user. Memories stored under the old ids stay in your MemorySync account.
 
-Two smaller changes: with no Dify user and no `user_id`, the tools return an
-error instead of using one shared `default` user, and Forget Memory reports
-`not_found` for an id that does not belong to the end user (nothing is
-deleted).
+Two smaller changes: with no Dify user and no `user_id`, the tools return an error instead of using one shared `default` user, and Forget Memory reports `not_found` for an id that does not belong to the end user (nothing is deleted).
 
-## Support
+## Privacy
 
-- Docs: https://docs.memorysync.io/guides/dify
-- Email: support@memorysync.io
+The plugin sends the text you pass to its tools, the end-user id and the conversation id to the MemorySync API, using your API key. See [PRIVACY.md](https://github.com/memorysyncio/memorysync-dify/blob/main/PRIVACY.md) and the [MemorySync privacy policy](https://memorysync.io/legal/privacy).
+
+## Documentation and support
+
+- [Dify guide](https://docs.memorysync.io/guides/dify): wiring, quotas, local packages and troubleshooting
+- [Source code](https://github.com/memorysyncio/memorysync-dify) and [issues](https://github.com/memorysyncio/memorysync-dify/issues)
+- Email: [rafay@memorysync.io](mailto:rafay@memorysync.io)
+
+## Contributing
+
+Issues and pull requests are welcome. Start with the [contributing guide](https://github.com/memorysyncio/.github/blob/main/CONTRIBUTING.md).
