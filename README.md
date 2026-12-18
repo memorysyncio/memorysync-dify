@@ -29,7 +29,7 @@ MemorySync's memory engine runs as a managed service. This repository is the ope
 ## Installation
 
 1. Install it from the [Dify Marketplace](https://marketplace.dify.ai/plugin/memorysync/memorysync).
-2. [Create a MemorySync account](https://app.memorysync.io/register) (there is a free plan), then create a key under **Settings → API Keys**, inside a project.
+2. [Create a MemorySync account](https://app.memorysync.io/register) (there is a free plan), then create a key under **Settings → API Keys**, inside a project. Give it **Read** and **Write** permissions, plus **Delete** if you use Forget Memory.
 3. In Dify, open **Integrations → Tool Plugin → MemorySync** (**Plugins** in older Dify versions) and add the key (`ms_...`) under **Authorization**. Leave **Base URL** empty. Dify checks the key against the live API when you save it.
 
 You need Dify 1.14 or later, cloud or self-hosted, with outbound HTTPS to `api.memorysync.io`. The plugin needs no inbound connections or webhooks.
@@ -94,6 +94,7 @@ The plugin sends the text you pass to its tools, the end-user id and the convers
 
 - [Dify guide](https://docs.memorysync.io/guides/dify): wiring, quotas, local packages and troubleshooting
 - [Source code](https://github.com/memorysyncio/memorysync-dify) and [issues](https://github.com/memorysyncio/memorysync-dify/issues)
+- [Other integrations](https://memorysync.io/integrations) that share the same memory
 - Email: [rafay@memorysync.io](mailto:rafay@memorysync.io)
 
 ## Contributing
