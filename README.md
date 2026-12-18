@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://marketplace.dify.ai/plugin/memorysync/memorysync"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmarketplace.dify.ai%2Fapi%2Fv1%2Fplugins%2Fmemorysync%2Fmemorysync&query=%24.data.plugin.latest_version&prefix=v&label=dify%20marketplace&color=black" alt="Dify Marketplace version"></a>
+  <a href="https://github.com/memorysyncio/memorysync-dify/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="MIT license"></a>
   <a href="https://docs.memorysync.io/guides/dify"><img src="https://img.shields.io/badge/docs-memorysync-black" alt="Docs"></a>
 </p>
 
@@ -100,3 +101,7 @@ The plugin sends the text you pass to its tools, the end-user id and the convers
 ## Contributing
 
 Issues and pull requests are welcome. Start with the [contributing guide](https://github.com/memorysyncio/.github/blob/main/CONTRIBUTING.md).
+
+## License
+
+[MIT](https://github.com/memorysyncio/memorysync-dify/blob/main/LICENSE)
