@@ -14,7 +14,7 @@ import httpx
 
 #: The plugin version — keep equal to ``version`` in manifest.yaml (a test
 #: checks it). It is sent in the User-Agent.
-PLUGIN_VERSION = "1.2.0"
+PLUGIN_VERSION = "1.2.1"
 DEFAULT_BASE_URL = "https://api.memorysync.io"
 _USER_AGENT = f"dify-memorysync/{PLUGIN_VERSION}"
 

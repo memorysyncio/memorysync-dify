@@ -1,4 +1,4 @@
-version: 1.2.0
+version: 1.2.1
 type: plugin
 author: memorysync
 name: memorysync
@@ -7,7 +7,7 @@ contact: support@memorysync.io
 label:
   en_US: MemorySync
 description:
-  en_US: Long-term user memory for Dify apps — recall relevant context before LLM calls, remember new facts, search memories, and manage them across conversations, apps, and every other MemorySync surface.
+  en_US: Long-term memory for the users of your Dify apps. It recalls what matters before the LLM answers, saves new facts after it, and shares one memory with every other tool you connect to MemorySync.
 icon: icon.png
 tags:
   - agent
